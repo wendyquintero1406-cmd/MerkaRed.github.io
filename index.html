@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Merka Red | Oficial</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --r: #d90429; --r-o: #8d0801; --ng: #2b2d42; --gr: #edf2f4; --bl: #ffffff; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Poppins', sans-serif; }
+        body { background: var(--gr); margin: 0; padding-bottom: 50px; }
+
+        header { 
+            background: linear-gradient(135deg, var(--r-o), var(--r)); 
+            color: white; padding: 40px 20px; text-align: center; border-radius: 0 0 40px 40px;
+            box-shadow: 0 10px 25px rgba(217, 4, 41, 0.3); position: relative;
+        }
+        .btn-l { position: absolute; right: 15px; top: 15px; background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 8px 15px; border-radius: 12px; cursor: pointer; font-size: 11px; }
+
+        .c-nav { padding: 20px; display: flex; gap: 10px; overflow-x: auto; position: sticky; top: 0; z-index: 100; background: var(--gr); scrollbar-width: none; }
+        .c-btn { background: var(--bl); border: none; padding: 10px 20px; border-radius: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,0.05); white-space: nowrap; }
+        .c-btn.act { background: var(--r); color: white; }
+
+        .main { max-width: 1300px; margin: auto; padding: 15px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; margin-bottom: 40px; }
+        .card { background: var(--bl); border-radius: 25px; overflow: hidden; box-shadow: 0 8px 15px rgba(0,0,0,0.05); display: flex; flex-direction: column; position: relative; }
+        .card img { width: 100%; height: 160px; object-fit: cover; background: #eee; }
+        .card-b { padding: 15px; text-align: center; }
+        .pr { color: var(--r); font-size: 1.3rem; font-weight: 800; margin: 5px 0; }
+
+        #adm, #log { background: var(--bl); border-radius: 30px; padding: 25px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); border-top: 8px solid var(--r); display: none; margin: 0 auto 30px auto; max-width: 500px; }
+        
+        .pass-group { position: relative; display: flex; align-items: center; width: 100%; margin-bottom: 10px; }
+        .eye { position: absolute; right: 15px; cursor: pointer; font-size: 1.2rem; color: #999; z-index: 5; }
+
+        input, textarea, select { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 12px; border: 1px solid #ddd; font-size: 15px; background: #fff; }
+
+        .btn { border: none; border-radius: 15px; font-weight: 700; cursor: pointer; padding: 15px; width: 100%; transition: 0.2s; }
+        .btn-r { background: var(--r); color: white; }
+        .btn-g { background: #25d366; color: white; font-size: 18px; }
+        .btn-o { background: var(--ng); color: white; }
+
+        /* CARRITO Y DIRECCIÓN LADO A LADO */
+        .checkout-container { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 30px; }
+        @media (min-width: 850px) { .checkout-container { grid-template-columns: 1.2fr 1fr; align-items: start; } }
+
+        .cart-box, .ship-box { background: var(--bl); border-radius: 30px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .cart-i { background: #f9f9f9; padding: 10px; border-radius: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #eee; }
+        
+        #qrcode { background: white; padding: 10px; border-radius: 10px; display: inline-block; }
+    </style>
+</head>
+<body>
+
+<header>
+    <button class="btn-l" onclick="document.getElementById('log').style.display='block'">⚙️ DUEÑO</button>
+    <h1>MERKA RED</h1>
+    <p>DEL CAMPO A TU HOGAR</p>
+</header>
+
+<nav class="c-nav" id="cNav"></nav>
+
+<div class="main">
+    <div id="log">
+        <h2 style="text-align:center; margin-top:0;">Acceso</h2>
+        <div class="pass-group">
+            <input type="password" id="pIn" placeholder="Clave Maestra">
+            <span class="eye" onclick="toggleEye('pIn')">👁️</span>
+        </div>
+        <button class="btn btn-r" onclick="entrar()">INGRESAR</button>
+        <button onclick="document.getElementById('log').style.display='none'" style="width:100%; background:none; border:none; color:gray; margin-top:10px; cursor:pointer;">Cerrar</button>
+    </div>
+
+    <div id="adm">
+        <h3 style="color:var(--r); margin-top:0;">Administrar Tienda</h3>
+        <input type="text" id="pN" placeholder="Nombre del producto">
+        <input type="number" id="pP" placeholder="Precio ($)">
+        <textarea id="pD" placeholder="Descripción breve..."></textarea>
+        <select id="pS"></select>
+        <input type="file" id="pI" accept="image/*" onchange="hImg(this)">
+        <img id="pPre" style="width:60px; height:60px; object-fit:cover; display:none; margin:10px auto; border-radius:10px;">
+        <button onclick="save()" class="btn btn-r">PUBLICAR PRODUCTO</button>
+
+        <div style="margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+            <label><b>Categorías</b></label>
+            <div style="display:flex; gap:5px;">
+                <input type="text" id="nCat" placeholder="Nombre categoría">
+                <button onclick="addCat()" class="btn btn-o" style="width:auto; padding:0 15px;">+</button>
+            </div>
+        </div>
+
+        <div style="margin-top:20px; border-top:1px solid #eee; padding-top:15px;">
+            <label><b>Ajustes</b></label>
+            <input type="text" id="wN" placeholder="WhatsApp (Ej: 57...)">
+            <div class="pass-group">
+                <input type="password" id="nK" placeholder="Cambiar Clave">
+                <span class="eye" onclick="toggleEye('nK')">👁️</span>
+            </div>
+            <button onclick="ajustes()" class="btn btn-o">GUARDAR CAMBIOS</button>
+        </div>
+
+        <button onclick="genQR()" class="btn" style="background:#444; color:white; margin-top:15px; font-size:11px;">GENERAR QR DE TIENDA</button>
+        <div id="qr-box" style="display:none; text-align:center; padding:10px;"><div id="qrcode"></div></div>
+
+        <button onclick="salir()" style="width:100%; margin-top:25px; background:#000; color:#fff; border:4px solid var(--r); padding:18px; border-radius:15px; font-weight:800; cursor:pointer;">🚪 CERRAR SESIÓN TOTAL</button>
+    </div>
+
+    <div class="grid" id="g"></div>
+
+    <div class="checkout-container">
+        <div class="cart-box">
+            <h3 style="margin:0 0 15px 0; color:var(--r);">Tu Carrito 🛒</h3>
+            <div id="cLi"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px; border-top: 2px solid #eee; padding-top: 10px;">
+                <b>Total:</b>
+                <span id="tot" style="font-size:1.8rem; font-weight:800; color:var(--r);">$0</span>
+            </div>
+        </div>
+
+        <div class="ship-box">
+            <h3 style="margin:0 0 15px 0; color:var(--ng);">Datos de Envío 📍</h3>
+            <input type="text" id="cN" placeholder="Nombre de quien recibe">
+            <input type="text" id="cD" placeholder="Dirección y Número">
+            <input type="text" id="cB" placeholder="Barrio / Conjunto">
+            <input type="text" id="cT" placeholder="Teléfono">
+            <textarea id="cO" placeholder="Notas (Ej: Apto, casa color blanco...)" style="height:60px;"></textarea>
+            <button class="btn btn-g" onclick="pedir()">COMPRAR POR WHATSAPP</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let K = localStorage.getItem('_mr_k') || "1234";
+    let W = localStorage.getItem('_mr_w') || "573000000000";
+    let DB = JSON.parse(localStorage.getItem('_mr_d')) || [];
+    let CS = JSON.parse(localStorage.getItem('_mr_cats')) || ["General"];
+    let CAR = {};
+    let IM = "";
+    let FIL = "Todos";
+
+    function toggleEye(id) { const x = document.getElementById(id); x.type = x.type === "password" ? "text" : "password"; }
+
+    function entrar() {
+        if(document.getElementById('pIn').value === K) {
+            sessionStorage.setItem('_SESION_ACTIVA_', 'SI');
+            document.getElementById('log').style.display = 'none';
+            render();
+        } else { alert("Clave Incorrecta"); }
+    }
+
+    // SALIDA TOTAL: BORRA SESIÓN Y RECARGA DESDE CERO
+    function salir() {
+        sessionStorage.clear();
+        localStorage.removeItem('_SESION_ACTIVA_');
+        document.getElementById('adm').style.display = 'none';
+        window.location.reload(true); 
+    }
+
+    function addCat() {
+        let n = document.getElementById('nCat').value;
+        if(n) { CS.push(n); localStorage.setItem('_mr_cats', JSON.stringify(CS)); document.getElementById('nCat').value = ""; render(); }
+    }
+
+    function render() {
+        const isAdmin = sessionStorage.getItem('_SESION_ACTIVA_') === 'SI';
+        document.getElementById('adm').style.display = isAdmin ? 'block' : 'none';
+
+        const n = document.getElementById('cNav');
+        n.innerHTML = `<button class="c-btn ${FIL==='Todos'?'act':''}" onclick="setF('Todos')">Todos</button>`;
+        CS.forEach(c => { n.innerHTML += `<button class="c-btn ${FIL===c?'act':''}" onclick="setF('${c}')">${c}</button>`; });
+
+        document.getElementById('pS').innerHTML = CS.map(c => `<option value="${c}">${c}</option>`).join('');
+
+        const g = document.getElementById('g');
+        const lista = FIL === "Todos" ? DB : DB.filter(p => p.c === FIL);
+        g.innerHTML = "";
+        
+        lista.forEach(p => {
+            g.innerHTML += `
+                <div class="card">
+                    <img src="${p.i || 'https://via.placeholder.com/200?text=Producto'}">
+                    <div class="card-b">
+                        <h3 style="font-size:14px; margin:0;">${p.n}</h3>
+                        <div class="pr">$${p.p.toLocaleString()}</div>
+                        <button class="btn btn-r" onclick="add('${p.n}', ${p.p})" style="padding:8px; font-size:12px;">Añadir</button>
+                    </div>
+                    ${isAdmin ? `<button onclick="delP(${p.id})" style="position:absolute; top:8px; left:8px; background:red; color:white; border:none; border-radius:50%; width:28px; height:28px; cursor:pointer;">×</button>` : ''}
+                </div>`;
+        });
+    }
+
+    function setF(c) { FIL = c; render(); }
+    function hImg(i) { let r = new FileReader(); r.onload = e => { IM = e.target.result; document.getElementById('pPre').src = IM; document.getElementById('pPre').style.display = 'block'; }; r.readAsDataURL(i.files[0]); }
+
+    function save() {
+        let n = document.getElementById('pN').value, p = document.getElementById('pP').value, c = document.getElementById('pS').value, d = document.getElementById('pD').value;
+        if(n && p) {
+            DB.push({ id: Date.now(), n, p: parseInt(p), c, d, i: IM });
+            localStorage.setItem('_mr_d', JSON.stringify(DB));
+            location.reload();
+        }
+    }
+
+    function add(n, p) {
+        if(!CAR[n]) CAR[n] = { p, q: 0 };
+        CAR[n].q++;
+        upC();
+    }
+
+    function delI(n) {
+        delete CAR[n];
+        upC();
+    }
+
+    function upC() {
+        const b = document.getElementById('cLi');
+        let t = 0;
+        b.innerHTML = "";
+        let keys = Object.keys(CAR);
+        if(keys.length === 0) b.innerHTML = "<p style='text-align:center; opacity:0.5;'>Tu carrito está vacío</p>";
+        keys.forEach(n => {
+            let s = CAR[n].p * CAR[n].q;
+            t += s;
+            b.innerHTML += `<div class="cart-i"><span><b>${CAR[n].q}x</b> ${n}</span><b>$${s.toLocaleString()} <span onclick="delI('${n}')" style="color:red; cursor:pointer; margin-left:10px; font-size:20px;">×</span></b></div>`;
+        });
+        document.getElementById('tot').innerText = "$" + t.toLocaleString();
+    }
+
+    function delP(id) { if(confirm("¿Borrar permanentemente?")) { DB = DB.filter(p => p.id!==id); localStorage.setItem('_mr_d', JSON.stringify(DB)); render(); } }
+
+    function pedir() {
+        let n = document.getElementById('cN').value, d = document.getElementById('cD').value, b = document.getElementById('cB').value;
+        if(!n || !d || !Object.keys(CAR).length) return alert("Por favor completa nombre, dirección y añade productos.");
+        let m = `*NUEVO PEDIDO - MERKA RED*%0A👤 *CLIENTE:* ${n}%0A📍 *DIR:* ${d}%0A🏘️ *BARRIO:* ${b}%0A%0A*PRODUCTOS:*%0A`;
+        for(let x in CAR) m += `- ${CAR[x].q}x ${x} ($${(CAR[x].p*CAR[x].q).toLocaleString()})%0A`;
+        m += `%0A💰 *TOTAL A PAGAR: ${document.getElementById('tot').innerText}*`;
+        window.open(`https://wa.me/${W}?text=${m}`);
+    }
+
+    function ajustes() { 
+        W = document.getElementById('wN').value || W; 
+        if(document.getElementById('nK').value) K = document.getElementById('nK').value;
+        localStorage.setItem('_mr_w', W); localStorage.setItem('_mr_k', K); 
+        alert("Configuración actualizada."); 
+    }
+
+    function genQR() { document.getElementById('qr-box').style.display = 'block'; const q = document.getElementById('qrcode'); q.innerHTML = ""; new QRCode(q, { text: window.location.href, width: 150, height: 150 }); }
+
+    render();
+</script>
+</body>
+</html>
